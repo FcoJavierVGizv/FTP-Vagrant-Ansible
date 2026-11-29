@@ -215,3 +215,5 @@ Al intentar entrar en `/var/www/html` el servidor responde `550 Failed to change
 
 ![Acceso anónimo rechazado](img/ftp-anonimo.png)
 ![Contraseña incorrecta rechazada](img/ftp-incorrecto.png)
+
+![Tablero final](img/tablero-ftp.png)
