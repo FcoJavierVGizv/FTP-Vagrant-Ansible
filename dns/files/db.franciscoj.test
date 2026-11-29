@@ -1,0 +1,15 @@
+$TTL 86400
+@       IN SOA  dns.franciscoj.test. admin.franciscoj.test. (
+                1       ; Serial
+                3600    ; Refresh
+                1800    ; Retry
+                604800  ; Expire
+                86400 ) ; Negative cache TTL
+
+@       IN NS   dns.franciscoj.test.
+
+dns     IN A    192.168.57.5
+negocio IN A    192.168.57.7
+
+www     IN CNAME negocio
+ftp     IN CNAME negocio
