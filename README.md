@@ -29,6 +29,7 @@ con Vagrant y configurarla con Ansible desde un nodo controlador:
 - VirtualBox
 - Vagrant
 - Git
+- FileZilla (cliente) o WinSCP, para probar el FTP desde el anfitrión
 
 ### Pasos básicos
 
@@ -41,16 +42,53 @@ con Vagrant y configurarla con Ansible desde un nodo controlador:
    ```bash
    vagrant up
    ```
+   Tarda unos 10-15 minutos. Al crear la máquina `ansible`, el script `script/ansible.sh` instala Ansible, copia los ficheros del proyecto y lanza automáticamente los tres playbooks (DNS, web y FTP), sin ninguna intervención manual.
 3. Entrar en el nodo de control:
    ```bash
    vagrant ssh ansible
    ```
+4. Ejecutar las pruebas desde el nodo de control:
+   ```bash
+   bash dns/pruebas-dns.sh
+   bash web/pruebas-web.sh
+   ```
+5. Si se modifica algún fichero y hay que volver a aplicarlo, desde el anfitrión:
+   ```bash
+   vagrant provision ansible
+   ```
+   También se puede lanzar un playbook a mano desde el nodo de control, por ejemplo `ansible-playbook ftp/ftp.yml --vault-password-file ~/.vault_pass.txt`.
+
+### Usar los nombres desde el anfitrión
+
+Para escribir `www.franciscoj.test` en el navegador o `ftp.franciscoj.test` en FileZilla, el equipo anfitrión debe usar el servidor DNS `192.168.57.5`. En Windows, desde un PowerShell como administrador, basta con una regla DNS para este dominio:
+
+```powershell
+Add-DnsClientNrptRule -Namespace ".franciscoj.test" -NameServers "192.168.57.5"
+```
+
+### Servicios y cuentas de prueba
+
+| Servicio | Dirección | Detalles |
+|---|---|---|
+| Web | http://www.franciscoj.test | Apache2 |
+| FTP | ftp.franciscoj.test, puerto 21 | FTP explícito sobre TLS, certificado autofirmado |
+
+| Usuario | Contraseña | Comportamiento |
+|---|---|---|
+| `ana` | `ana` | Entra en `/var/www/html` y puede publicar páginas. No está enjaulada |
+| `juan` | `juan` | Enjaulado en su directorio personal |
+
+Las contraseñas se guardan como hash en `ftp/vars/vault.yml`, cifrado con Ansible Vault. La contraseña del vault está en `vault_pass.txt`, solo para esta práctica y no se haría así en un entorno real.
 
 ## Gestión del proyecto
 
 ![Tablero inicial de GitHub Projects](img/tablero-inicial.png)
 
 ![Tablero tras completar Licencia, README y Vagrant](img/tablero-vagrant.png)
+
+![Tablero tras completar la configuración de Ansible y el servidor DNS](img/tablero-dns.png)
+
+![Tablero final](img/tablero-ftp.png)
 
 ## Infraestructura con Vagrant
 
@@ -114,8 +152,6 @@ Al ejecutarlo una segunda vez no hay cambios (`changed=0`), lo que demuestra que
 El script `dns/pruebas-dns.sh` consulta con `dig` los registros directos, los CNAME y los inversos, y comprueba que devuelven los valores esperados:
 
 ![Pruebas DNS](img/pruebas-dns.png)
-
-![Tablero tras completar la configuración de Ansible y el servidor DNS](img/tablero-dns.png)
 
 ## Provisionamiento del servidor web
 
@@ -215,8 +251,6 @@ Al intentar entrar en `/var/www/html` el servidor responde `550 Failed to change
 
 ![Acceso anónimo rechazado](img/ftp-anonimo.png)
 ![Contraseña incorrecta rechazada](img/ftp-incorrecto.png)
-
-![Tablero final](img/tablero-ftp.png)
 
 ## Comprobación final
 
