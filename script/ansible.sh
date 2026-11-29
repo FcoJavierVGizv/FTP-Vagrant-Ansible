@@ -7,6 +7,7 @@ set -xeu
 apt-get update
 apt-get -o DPkg::Lock::Timeout=300 update
 apt-get -o DPkg::Lock::Timeout=300 install -y ansible ansible-lint whois dnsutils
+apt-get -o DPkg::Lock::Timeout=300 install -y ansible ansible-lint whois dnsutils curl
 # Copia clave privada de Vagrant para conectarse a las MVs
 #
 # Para evitar problemas con Windows y los permisos, en lugar de utilizar las
@@ -29,8 +30,8 @@ cp -vf /vagrant/requirements.yml .
 chown vagrant:vagrant ./requirements.yml
 cp -vrf /vagrant/dns .
 chown -R vagrant:vagrant ./dns
-# cp -vrf /vagrant/web .
-# chown -R vagrant:vagrant ./web
+cp -vrf /vagrant/web .
+chown -R vagrant:vagrant ./web
 # cp -vrf /vagrant/ftp .
 # chown -R vagrant:vagrant ./ftp
 # Copiar contraseña del vault
