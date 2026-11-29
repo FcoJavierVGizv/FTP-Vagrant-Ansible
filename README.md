@@ -83,6 +83,34 @@ Define en formato YAML los alias `dns` (192.168.57.5) y `negocio` (192.168.57.7)
 
 ### Comprobaciones
 
-![Inventario](img/ansible-inventario.png)
-![Ping](img/ansible-ping.png)
-![Uptime](img/ansible-uptime.png)
+![Inventario](img/comprobacion.png)
+
+## Provisionamiento del servidor DNS
+
+El servidor DNS se instala en `dns.franciscoj.test` (192.168.57.5) con BIND9 mediante el playbook `dns/dns.yml`.
+
+### Ficheros de configuración (`dns/files/`)
+
+- `named.conf.options`: opciones generales. La recursión solo se permite al propio servidor y a la red 192.168.57.0/24.
+- `named.conf.local`: declara la zona directa `franciscoj.test` y la zona inversa `57.168.192.in-addr.arpa`.
+- `db.franciscoj.test`: zona directa con los registros A de `dns` y `negocio`, y los CNAME `www` y `ftp` apuntando a `negocio`.
+- `db.192.168.57`: zona inversa con los registros PTR de `dns` y `negocio`.
+
+### Playbook
+
+`dns/dns.yml` instala `bind9`, copia las configuraciones a `/etc/bind/` y las zonas a `/var/lib/bind/`, valida la sintaxis con `named-checkconf` y `named-checkzone`, y reinicia el servicio solo si algún fichero ha cambiado.
+
+Comprobación de sintaxis y ejecución:
+
+![Comprobación de sintaxis del playbook](img/playbook.png)
+![Resultado de la ejecución](img/recap.png)
+
+Al ejecutarlo una segunda vez no hay cambios (`changed=0`), lo que demuestra que es idempotente:
+
+![Segunda ejecución sin cambios](img/recap2.png)
+
+### Pruebas
+
+El script `dns/pruebas-dns.sh` consulta con `dig` los registros directos, los CNAME y los inversos, y comprueba que devuelven los valores esperados:
+
+![Pruebas DNS](img/pruebas-dns.png)
