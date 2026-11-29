@@ -217,3 +217,13 @@ Al intentar entrar en `/var/www/html` el servidor responde `550 Failed to change
 ![Contraseña incorrecta rechazada](img/ftp-incorrecto.png)
 
 ![Tablero final](img/tablero-ftp.png)
+
+## Comprobación final
+
+Para comprobar que el proyecto es reproducible, se borraron las máquinas (`vagrant destroy -f`), se clonó el repositorio en una carpeta nueva y se ejecutó `vagrant up`. El script `script/ansible.sh` instala Ansible en el nodo de control, copia los ficheros y lanza los tres playbooks (DNS, web y FTP) sin ninguna intervención manual. Los tres terminan con `failed=0`:
+
+![Resultado de vagrant up desde un clon limpio](img/vagrant-up-final.png)
+
+Después se comprobaron los registros DNS, la web y el estado de `vsftpd`:
+
+![Comprobaciones tras el despliegue](img/prueba-final-comprobaciones.png)
