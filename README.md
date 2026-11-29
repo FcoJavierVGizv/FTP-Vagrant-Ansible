@@ -46,7 +46,7 @@ con Vagrant y configurarla con Ansible desde un nodo controlador:
    vagrant ssh ansible
    ```
 
-   ## Gestión del proyecto
+## Gestión del proyecto
 
 ![Tablero inicial de GitHub Projects](img/tablero-inicial.png)
 
@@ -63,3 +63,26 @@ Se definen tres máquinas virtuales basadas en `debian/bookworm64` en la red pri
 | negocio | negocio.franciscoj.test | 192.168.57.7 | Servidor web y FTP seguro |
 
 ![Estado de las máquinas con vagrant status](img/vagrant-status.png)
+
+## Configuración de Ansible
+
+El nodo `ansible` ejecuta Ansible contra `dns` y `negocio`. Su configuración está en `ansible.cfg` y el inventario en `inventory.yml`, y ambos se copian a la máquina desde `script/ansible.sh`.
+
+### ansible.cfg
+
+- `inventory = inventory.yml`: inventario por defecto, así no hace falta usar `-i`.
+- `remote_user = vagrant`: usuario SSH común a todas las máquinas.
+- `host_key_checking = False`: desactiva la comprobación de la huella SSH del servidor para simplificar las primeras conexiones. No afecta a los certificados TLS. Reduce la seguridad y no debe usarse en producción.
+- `interpreter_python = auto_silent`: detecta el intérprete de Python sin mostrar avisos.
+
+La clave privada que usa Ansible es la clave insegura conocida de Vagrant, por lo que solo es válida para esta práctica.
+
+### inventory.yml
+
+Define en formato YAML los alias `dns` (192.168.57.5) y `negocio` (192.168.57.7) y la clave SSH de cada uno.
+
+### Comprobaciones
+
+![Inventario](img/ansible-inventario.png)
+![Ping](img/ansible-ping.png)
+![Uptime](img/ansible-uptime.png)
