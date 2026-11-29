@@ -4,10 +4,9 @@
 # 
 set -xeu
 # Instalar ansible
-apt-get update
 apt-get -o DPkg::Lock::Timeout=300 update
-apt-get -o DPkg::Lock::Timeout=300 install -y ansible ansible-lint whois dnsutils
 apt-get -o DPkg::Lock::Timeout=300 install -y ansible ansible-lint whois dnsutils curl
+#
 # Copia clave privada de Vagrant para conectarse a las MVs
 #
 # Para evitar problemas con Windows y los permisos, en lugar de utilizar las
@@ -20,8 +19,6 @@ cp -vf /vagrant/.vagrant/machines/negocio/virtualbox/private_key ./private_keys/
 chown vagrant:vagrant ./private_keys/*
 chmod 600 ./private_keys/*
 # Copiar ficheros de ansible y playbooks
-# Descomentar las siguientes líneas según vayamos teniendo los ficheros y
-# hacer `vagrant provision ansible`
 cp -vf /vagrant/ansible.cfg .
 chown vagrant:vagrant ./ansible.cfg
 cp -vf /vagrant/inventory.yml .
