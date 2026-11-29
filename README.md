@@ -114,3 +114,5 @@ Al ejecutarlo una segunda vez no hay cambios (`changed=0`), lo que demuestra que
 El script `dns/pruebas-dns.sh` consulta con `dig` los registros directos, los CNAME y los inversos, y comprueba que devuelven los valores esperados:
 
 ![Pruebas DNS](img/pruebas-dns.png)
+
+![Tablero tras completar la configuración de Ansible y el servidor DNS](img/tablero-dns.png)
