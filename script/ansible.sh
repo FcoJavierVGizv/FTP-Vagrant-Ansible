@@ -40,7 +40,7 @@ chown vagrant:vagrant ./.vault_pass.txt
 chmod 600 ./.vault_pass.txt
 # Instalar dependencias de Ansible (como usuario vagrant)
 sudo -u vagrant -H ansible-galaxy collection install -r requirements.yml
-# Provisionar con Ansible
-# ansible-playbook dns/dns.yml
-# ansible-playbook web/web.yml
-# ansible-playbook ftp/ftp.yml --vault-password-file ./.vault_pass.txt
+# Provisionar con Ansible (como usuario vagrant)
+sudo -u vagrant -H ansible-playbook dns/dns.yml
+sudo -u vagrant -H ansible-playbook web/web.yml
+sudo -u vagrant -H ansible-playbook ftp/ftp.yml --vault-password-file ./.vault_pass.txt
