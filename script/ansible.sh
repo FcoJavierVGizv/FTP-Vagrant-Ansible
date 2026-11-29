@@ -5,8 +5,8 @@
 set -xeu
 # Instalar ansible
 apt-get update
-apt-get install -y ansible ansible-lint whois
-#
+apt-get -o DPkg::Lock::Timeout=300 update
+apt-get -o DPkg::Lock::Timeout=300 install -y ansible ansible-lint whois dnsutils
 # Copia clave privada de Vagrant para conectarse a las MVs
 #
 # Para evitar problemas con Windows y los permisos, en lugar de utilizar las
@@ -27,8 +27,8 @@ cp -vf /vagrant/inventory.yml .
 chown vagrant:vagrant ./inventory.yml
 cp -vf /vagrant/requirements.yml .
 chown vagrant:vagrant ./requirements.yml
-# cp -vrf /vagrant/dns .
-# chown -R vagrant:vagrant ./dns
+cp -vrf /vagrant/dns .
+chown -R vagrant:vagrant ./dns
 # cp -vrf /vagrant/web .
 # chown -R vagrant:vagrant ./web
 # cp -vrf /vagrant/ftp .
