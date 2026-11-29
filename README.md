@@ -139,3 +139,79 @@ Al ejecutarlo una segunda vez no hay cambios (`changed=0`), lo que demuestra que
 El script `web/pruebas-web.sh` usa `curl` para comprobar que el servidor responde con código 200 y devuelve la página de prueba:
 
 ![Prueba del servidor web](img/web-prueba.png)
+
+## Acceso a los servidores desde el anfitrión
+
+Para usar los nombres de la práctica desde el PC, se configura el DNS `192.168.57.5` como servidor DNS del adaptador de red y se crea una regla DNS en Windows para el dominio `.franciscoj.test`.
+
+![Resolución de ftp.franciscoj.test](img/dns-nslookup.png)
+![Web servida por Apache](img/web-navegador.png)
+
+## Provisionamiento del servidor FTP
+
+El servidor FTP se instala en `negocio.franciscoj.test` (192.168.57.7) con `vsftpd`, mediante el playbook `ftp/ftp.yml`.
+
+### Qué hace el playbook
+
+- Instala `vsftpd` y las dependencias para generar el certificado.
+- Crea los grupos `ftpusers` y `webpublish` y los usuarios `juan` y `ana`. Las contraseñas se guardan como hash en `ftp/vars/vault.yml`, cifrado con Ansible Vault.
+- Deja `/var/www/html` con el grupo `webpublish` y el bit setgid, para que `ana` pueda publicar páginas.
+- Genera una clave privada y un certificado autofirmado para `ftp.franciscoj.test` con la colección `community.crypto`.
+- Copia `vsftpd.conf`, la lista de usuarios sin jaula y la configuración propia de `ana`.
+
+![Comprobación de sintaxis](img/ftp-playbook.png)
+![Ejecución del playbook](img/ftp-recap.png)
+![Segunda ejecución](img/ftp-recap2.png)
+
+### Configuración de vsftpd
+
+| Opción | Efecto |
+|---|---|
+| `listen=YES`, `listen_ipv6=NO` | Modo independiente (sin inetd) y escucha solo en IPv4 |
+| `anonymous_enable=NO` | Rechaza el acceso anónimo |
+| `local_enable=YES` | Solo cuentas locales autenticadas |
+| `chroot_local_user=YES` + `chroot_list_enable=YES` | Enjaula a todos en su home excepto a los usuarios de `/etc/vsftpd.chroot_list` (`ana`) |
+| `allow_writeable_chroot=YES` | vsftpd se niega a enjaular a un usuario cuyo directorio es escribible; esta opción lo permite. Sin ella `juan` no podría conectarse |
+| `user_config_dir` + `local_root=/var/www/html` | La raíz FTP de `ana` es el directorio web |
+| `ssl_enable=YES`, `force_local_logins_ssl=YES`, `force_local_data_ssl=YES` | Obliga a usar FTP explícito sobre TLS |
+| `ssl_tlsv1=NO`, `ssl_sslv2=NO`, `ssl_sslv3=NO` | Desactiva protocolos obsoletos |
+| `rsa_cert_file`, `rsa_private_key_file` | Certificado y clave autofirmados |
+| `pasv_min_port`/`pasv_max_port`/`pasv_address` | Rango de puertos pasivos |
+
+El servicio está activo y escucha solo en `0.0.0.0:21`:
+
+![Servicio vsftpd escuchando](img/ftp-escucha.png)
+
+### Pruebas con FileZilla
+
+Todas las conexiones se hacen con el nombre `ftp.franciscoj.test` y FTP explícito sobre TLS.
+
+**Certificado autofirmado.** FileZilla avisa de que no es de confianza y muestra el nombre `ftp.franciscoj.test`:
+
+![Aviso del certificado](img/ftp-certificado.png)
+
+**Usuario `ana`.** Entra directamente en `/var/www/html`:
+
+![ana conectada](img/ftp-ana-conectado.png)
+
+Sube un `index.html` modificado y Apache sirve la página nueva:
+
+![Subida de la página](img/ftp-ana-subida.png)
+![Página modificada](img/web-modificada.png)
+
+No está enjaulada: puede listar directorios fuera de su carpeta, como `/etc`:
+
+![ana fuera de su directorio](img/ftp-ana-fuera.png)
+
+**Usuario `juan`.** Queda enjaulado en `/`:
+
+![juan conectado](img/ftp-juan.png)
+
+Al intentar entrar en `/var/www/html` el servidor responde `550 Failed to change directory`:
+
+![juan no puede salir](img/ftp-juan-jaula.png)
+
+**Accesos rechazados.** El acceso anónimo y un usuario con contraseña incorrecta no pueden entrar:
+
+![Acceso anónimo rechazado](img/ftp-anonimo.png)
+![Contraseña incorrecta rechazada](img/ftp-incorrecto.png)
