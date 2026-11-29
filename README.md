@@ -116,3 +116,26 @@ El script `dns/pruebas-dns.sh` consulta con `dig` los registros directos, los CN
 ![Pruebas DNS](img/pruebas-dns.png)
 
 ![Tablero tras completar la configuración de Ansible y el servidor DNS](img/tablero-dns.png)
+
+## Provisionamiento del servidor web
+
+El servidor web se instala en `negocio.franciscoj.test` (192.168.57.7) con Apache2 mediante el playbook `web/web.yml`.
+
+### Playbook
+
+`web/web.yml` instala `apache2`, publica la página `web/files/index.html` en `/var/www/html/`, deja el servicio habilitado y activo, y lo reinicia solo si el contenido ha cambiado.
+
+Comprobación de sintaxis y ejecución:
+
+![Comprobación de sintaxis del playbook web](img/web-playbook.png)
+![Resultado de la ejecución](img/web-recap.png)
+
+Al ejecutarlo una segunda vez no hay cambios (`changed=0`), lo que demuestra que es idempotente:
+
+![Segunda ejecución sin cambios](img/web-recap2.png)
+
+### Prueba
+
+El script `web/pruebas-web.sh` usa `curl` para comprobar que el servidor responde con código 200 y devuelve la página de prueba:
+
+![Prueba del servidor web](img/web-prueba.png)
